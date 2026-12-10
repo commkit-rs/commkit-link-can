@@ -1,10 +1,10 @@
 [package]
-name = "commkit-can"
+name = "commkit-link-can"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 description = "Controller Area Network (CAN) implementation for commkit"
-repository = "https://github.com/commkit-rs/commkit-can"
+repository = "https://github.com/commkit-rs/commkit-link-can"
 readme = "README.md"
 authors = ["Nick Daria <contact@nickdaria.com>"]
 categories = ["embedded", "no-std", "hardware-support"]

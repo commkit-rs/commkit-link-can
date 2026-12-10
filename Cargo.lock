@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "commkit-can"
+name = "commkit-link-can"
 version = "0.1.0"
 dependencies = [
  "commkit",

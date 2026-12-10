@@ -1,4 +1,4 @@
-use commkit_can::{CanError, CanFrame, CanId};
+use commkit_link_can::{CanError, CanFrame, CanId};
 #[test]
 fn validates_ids_lengths_and_flags() {
     for len in 0..=65 {
