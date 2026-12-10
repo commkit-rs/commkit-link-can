@@ -1,6 +1,10 @@
 /// Errors reported by any [`CanDataLink`](crate::CanDataLink) implementation
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CanError {
+    /// Invalid combination of frame-format flags.
+    InvalidFormat,
+    /// Hardware completed a transmit request without successful transmission.
+    TransmitFailed,
     /// The bus has not been opened, or was closed
     NotOpen,
 

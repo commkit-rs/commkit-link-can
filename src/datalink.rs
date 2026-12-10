@@ -28,7 +28,9 @@ pub struct CanErrorCounters {
 }
 
 /// A CAN interface: sends and receives [`CanFrame`]s and can be opened, closed and monitored
-pub trait CanDataLink: DataLink<Packet = CanFrame, PhysicalConfig = CanBusConfig, Error = CanError> {
+pub trait CanDataLink:
+    DataLink<Packet = CanFrame, PhysicalConfig = CanBusConfig, Error = CanError>
+{
     /// Applies `config` and joins the bus
     fn open(&mut self, config: &CanBusConfig) -> Result<(), CanError>;
 

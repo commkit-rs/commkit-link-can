@@ -1,4 +1,5 @@
-use commkit::{ByteTransfer, Direction, Packet};
+use crate::{CanError, Dlc};
+use commkit::{ByteTransfer, Bytes, Packet};
 
 use crate::id::CanId;
 
@@ -12,39 +13,46 @@ pub struct CanFrame {
     pub fd: bool,
     pub brs: bool,
     pub rtr: bool,
-    data: [u8; MAX_DATA_LEN],
-    len: u8,
+    data: Bytes<MAX_DATA_LEN>,
 }
 
 impl CanFrame {
-    /// Builds a frame from a data slice. Slices longer than [`MAX_DATA_LEN`]
-    /// are truncated.
-    pub fn new(id: CanId, fd: bool, brs: bool, rtr: bool, data: &[u8]) -> Self {
-        let len = core::cmp::min(data.len(), MAX_DATA_LEN);
-        let mut buf = [0u8; MAX_DATA_LEN];
-        buf[..len].copy_from_slice(&data[..len]);
-
-        Self {
+    /// Checked construction. For RTR, data length represents the requested DLC.
+    pub fn new(id: CanId, fd: bool, brs: bool, rtr: bool, data: &[u8]) -> Result<Self, CanError> {
+        let frame = Self {
             id,
             fd,
             brs,
             rtr,
-            data: buf,
-            len: len as u8,
+            data: Bytes::new(data).map_err(|_| CanError::DataTooLong)?,
+        };
+        frame.validate()?;
+        Ok(frame)
+    }
+
+    /// Validate again after changing public routing/format metadata.
+    pub fn validate(&self) -> Result<(), CanError> {
+        match self.id {
+            CanId::Standard(id) if id > 0x7ff => return Err(CanError::InvalidId),
+            CanId::Extended(id) if id > 0x1fff_ffff => return Err(CanError::InvalidId),
+            _ => {}
         }
+        if (!self.fd && self.data.len() > 8) || Dlc::new(self.data.len() as u8).is_none() {
+            return Err(CanError::DataTooLong);
+        }
+        if (self.brs && !self.fd) || (self.rtr && self.fd) {
+            return Err(CanError::InvalidFormat);
+        }
+        Ok(())
     }
 
     /// The frame's data payload.
     pub fn data(&self) -> &[u8] {
-        &self.data[..self.len as usize]
+        self.data.as_bytes()
     }
 }
 
 impl ByteTransfer for CanFrame {
-    fn new(_direction: Direction, bytes: &[u8]) -> Self {
-        Self::new(CanId::Standard(0), false, false, false, bytes)
-    }
-
     fn as_bytes(&self) -> &[u8] {
         self.data()
     }
