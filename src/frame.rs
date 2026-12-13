@@ -32,10 +32,8 @@ impl CanFrame {
 
     /// Validate again after changing public routing/format metadata.
     pub fn validate(&self) -> Result<(), CanError> {
-        match self.id {
-            CanId::Standard(id) if id > 0x7ff => return Err(CanError::InvalidId),
-            CanId::Extended(id) if id > 0x1fff_ffff => return Err(CanError::InvalidId),
-            _ => {}
+        if !self.id.is_valid() {
+            return Err(CanError::InvalidId);
         }
         if (!self.fd && self.data.len() > 8) || Dlc::new(self.data.len() as u8).is_none() {
             return Err(CanError::DataTooLong);

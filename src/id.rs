@@ -9,6 +9,13 @@ pub enum CanId {
 }
 
 impl CanId {
+    pub const fn is_valid(self) -> bool {
+        match self {
+            Self::Standard(id) => id <= 0x7ff,
+            Self::Extended(id) => id <= 0x1fff_ffff,
+        }
+    }
+
     /// Whether this is an extended (29-bit) identifier.
     pub fn is_extended(&self) -> bool {
         matches!(self, CanId::Extended(_))
