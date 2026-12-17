@@ -257,10 +257,15 @@ impl<L: TrackedCan + CanFilterBackend, const S: usize, const N: usize> CanDataLi
     }
 
     fn close(&mut self) -> Result<(), CanError> {
-        self.router
+        let mut bus = self.router.bus.borrow_mut();
+        let store = bus
+            .manager
             .deregister(self.handle)
             .map_err(|_| CanError::NotOpen)?;
-        self.router.update().map_err(|_| CanError::Unsupported)?;
+        if bus.update().is_err() {
+            bus.manager.restore_pending(self.handle, store);
+            return Err(CanError::Unsupported);
+        }
         Ok(())
     }
 

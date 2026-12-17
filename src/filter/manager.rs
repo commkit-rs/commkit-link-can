@@ -100,6 +100,12 @@ impl<B: CanFilterBackend, const S: usize, const N: usize> CanFilterManager<B, S,
         Ok(self.pending[handle.index].take().unwrap().store)
     }
 
+    /// Roll back a removal if the router could not commit the filter update.
+    pub(crate) fn restore_pending(&mut self, handle: CanFilterHandle, store: CanFilterStore<N>) {
+        debug_assert!(self.pending[handle.index].is_none());
+        self.pending[handle.index] = Some(Entry { handle, store });
+    }
+
     pub fn subscriptions(&self) -> impl Iterator<Item = (CanFilterHandle, &CanFilterStore<N>)> {
         self.active
             .iter()

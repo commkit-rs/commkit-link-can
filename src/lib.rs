@@ -24,3 +24,10 @@ pub use filter::{
 pub use frame::{CanFrame, MAX_DATA_LEN};
 pub use id::CanId;
 pub use router::{CanChannel, CanRouter};
+
+#[cfg(feature = "alloc")]
+extern crate alloc;
+#[cfg(feature = "alloc")]
+mod software_filters;
+#[cfg(feature = "alloc")]
+pub use software_filters::SoftwareFilters;

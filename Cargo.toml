@@ -1,6 +1,6 @@
 [package]
 name = "commkit-link-can"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 license = "MIT"
 description = "Controller Area Network (CAN) implementation for commkit"
@@ -11,4 +11,7 @@ categories = ["embedded", "no-std", "hardware-support"]
 keywords = ["can", "can-bus", "automotive", "embedded", "no-std"]
 
 [dependencies]
-commkit = { path = "../commkit", version = "0.2.0" }
+commkit = { path = "../commkit", version = "0.3.0" }
+
+[features]
+alloc = []
